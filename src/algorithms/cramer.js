@@ -24,8 +24,9 @@ export function solveCramer(matrixA, vectorB) {
 
   for (let i = 0; i < n; i++) {
     const replaced = matrixA.map((row, rowIdx) => row.map((val, colIdx) => (colIdx === i ? vectorB[rowIdx] : val)));
-    const det = det(replaced);
-    solution.push(det / determinantA);
+    // Use a distinct name so this local value does not shadow the helper function below.
+    const determinantForColumn = det(replaced);
+    solution.push(determinantForColumn / determinantA);
     recordStep(`Replace column ${i + 1} of A with vector B and compute the determinant for x${i + 1}.`, replaced, i);
   }
 
@@ -62,6 +63,7 @@ function det(matrix) {
       minor.push(rowVals);
     }
     const sign = col % 2 === 0 ? 1 : -1;
+    // Keep the recursive helper call unambiguous and avoid any shadowing edge cases.
     total += sign * matrix[0][col] * det(minor);
   }
   return total;
