@@ -79,7 +79,7 @@ export default function Home() {
             <div className="border-t border-slate-100 pt-5 mb-6">
               <span className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Available Algorithms</span>
               <ul className="space-y-2 text-sm text-slate-600 font-medium font-sans">
-                {['Gaussian Elimination', 'Gauss-Jordan Elimination', 'LU Decomposition (Doolittle)', 'Cholesky Decomposition (Symmetric PD)', 'Matrix Inverse Method'].map((method) => (
+                {['Gaussian Elimination', 'Gauss-Jordan Elimination', 'Cramer\'s Rule', 'Matrix Inverse Method'].map((method) => (
                   <li key={method} className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 bg-blue-500 rounded-full"></span>
                     {method}
@@ -114,7 +114,7 @@ export default function Home() {
             <div className="border-t border-slate-100 pt-5 mb-6">
               <span className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Available Algorithms</span>
               <ul className="space-y-2 text-sm text-slate-600 font-medium font-sans">
-                {['Jacobi Method', 'Gauss-Seidel Method', 'Successive Over Relaxation (SOR)'].map((method) => (
+                {['Jacobi Method', 'Gauss-Seidel Method'].map((method) => (
                   <li key={method} className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full"></span>
                     {method}

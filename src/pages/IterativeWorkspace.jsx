@@ -4,7 +4,6 @@ import { Info, ArrowLeft, Printer, AlertTriangle, Settings, HelpCircle, BarChart
 // Solvers
 import { solveJacobi } from '../algorithms/jacobi';
 import { solveGaussSeidel } from '../algorithms/gaussSeidel';
-import { solveSOR } from '../algorithms/sor';
 
 // Utilities
 import { analyzeMatrixProperties, validateMatrixInput } from '../utils/matrixUtils';
@@ -27,7 +26,6 @@ export default function IterativeWorkspace() {
   // Iterative parameters
   const [tolerance, setTolerance] = useState(1e-5);
   const [maxIterations, setMaxIterations] = useState(100);
-  const [omega, setOmega] = useState(1.25); // SOR relaxation factor
 
   // Result states
   const [solverResult, setSolverResult] = useState(null);
@@ -76,19 +74,16 @@ export default function IterativeWorkspace() {
         result = solveJacobi(parsedA, parsedB, tolerance, maxIterations);
       } else if (selectedMethod === 'gaussseidel') {
         result = solveGaussSeidel(parsedA, parsedB, tolerance, maxIterations);
-      } else if (selectedMethod === 'sor') {
-        result = solveSOR(parsedA, parsedB, omega, tolerance, maxIterations);
       }
 
       const t1 = performance.now();
       setSolveTimeMs(t1 - t0);
       setSolverResult(result);
 
-      // 4. Run background iterations comparison for Jacobi, Gauss-Seidel, and SOR on the same system
+      // 4. Run background iterations comparison for Jacobi and Gauss-Seidel on the same system
       try {
         const jacResult = solveJacobi(parsedA, parsedB, tolerance, maxIterations);
         const gsResult = solveGaussSeidel(parsedA, parsedB, tolerance, maxIterations);
-        const sorResult = solveSOR(parsedA, parsedB, omega, tolerance, maxIterations);
 
         setComparisonStats({
           jacobi: {
@@ -100,11 +95,6 @@ export default function IterativeWorkspace() {
             converged: gsResult.converged,
             iters: gsResult.iterations.length - 1,
             failed: gsResult.errorReason !== ''
-          },
-          sor: {
-            converged: sorResult.converged,
-            iters: sorResult.iterations.length - 1,
-            failed: sorResult.errorReason !== ''
           }
         });
       } catch (e) {
@@ -174,7 +164,6 @@ export default function IterativeWorkspace() {
               >
                 <option value="jacobi">Jacobi Method</option>
                 <option value="gaussseidel">Gauss-Seidel Method</option>
-                <option value="sor">Successive Over Relaxation (SOR)</option>
               </select>
             </div>
 
@@ -207,30 +196,6 @@ export default function IterativeWorkspace() {
               </div>
             </div>
 
-            {selectedMethod === 'sor' && (
-              <div>
-                <div className="flex justify-between items-center mb-2">
-                  <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider">
-                    Relaxation Factor (ω)
-                  </label>
-                  <span className="font-mono text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">
-                    {omega.toFixed(2)}
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min="0.1"
-                  max="1.9"
-                  step="0.05"
-                  value={omega}
-                  onChange={(e) => setOmega(parseFloat(e.target.value))}
-                  className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-indigo-600"
-                />
-                <span className="block text-[10px] text-slate-400 mt-1.5 leading-normal">
-                  Over-relaxation (1 &lt; ω &lt; 2) accelerates convergence. Under-relaxation (ω &lt; 1) stabilizes oscillating matrices.
-                </span>
-              </div>
-            )}
           </div>
 
           {solveError && (
@@ -258,8 +223,7 @@ export default function IterativeWorkspace() {
               Back to Input
             </button>
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-              {selectedMethod === 'jacobi' ? 'Jacobi Method' :
-               selectedMethod === 'gaussseidel' ? 'Gauss-Seidel Method' : 'SOR Method'}
+              {selectedMethod === 'jacobi' ? 'Jacobi Method' : 'Gauss-Seidel Method'}
             </span>
           </div>
 
@@ -276,7 +240,7 @@ export default function IterativeWorkspace() {
                 <h3 className="font-semibold text-slate-800 text-base">Convergence Speed Comparison</h3>
               </div>
 
-              <div className="grid grid-cols-3 gap-4 text-center">
+              <div className="grid grid-cols-2 gap-4 text-center">
                 <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
                   <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Jacobi</span>
                   <span className={`text-lg font-extrabold font-mono ${
@@ -298,36 +262,7 @@ export default function IterativeWorkspace() {
                      comparisonStats.gaussSeidel.converged ? `${comparisonStats.gaussSeidel.iters} iters` : 'DIVERGED'}
                   </span>
                 </div>
-
-                <div className="bg-indigo-50/50 border border-indigo-100 rounded-xl p-3.5">
-                  <span className="block text-[10px] font-bold text-indigo-800 uppercase tracking-wider mb-1">SOR (ω={omega.toFixed(2)})</span>
-                  <span className={`text-lg font-extrabold font-mono ${
-                    comparisonStats.sor.failed ? 'text-rose-500' :
-                    comparisonStats.sor.converged ? 'text-indigo-600' : 'text-amber-500'
-                  }`}>
-                    {comparisonStats.sor.failed ? 'FAILED' :
-                     comparisonStats.sor.converged ? `${comparisonStats.sor.iters} iters` : 'DIVERGED'}
-                  </span>
-                </div>
               </div>
-
-              {/* Speed summary notice */}
-              {comparisonStats.sor.converged && comparisonStats.gaussSeidel.converged && (
-                <div className="mt-3.5 text-xs text-indigo-800 bg-indigo-50 border border-indigo-100 p-3 rounded-xl flex gap-1.5 leading-normal">
-                  <Info className="w-4 h-4 flex-shrink-0 text-indigo-500" />
-                  <span>
-                    {comparisonStats.sor.iters < comparisonStats.gaussSeidel.iters ? (
-                      <>
-                        SOR successfully accelerated convergence by <strong>{((1 - comparisonStats.sor.iters / comparisonStats.gaussSeidel.iters) * 100).toFixed(1)}%</strong> compared to standard Gauss-Seidel.
-                      </>
-                    ) : (
-                      <>
-                        The current relaxation factor ω did not improve on Gauss-Seidel. Adjusting ω closer to the optimal range might increase convergence speeds.
-                      </>
-                    )}
-                  </span>
-                </div>
-              )}
             </div>
           )}
 

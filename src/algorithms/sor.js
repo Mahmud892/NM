@@ -1,5 +1,5 @@
-import { solveGaussian } from './gaussian';
-import { estimateSpectralRadius } from './jacobi';
+import { solveGaussian } from './gaussian.js';
+import { estimateSpectralRadius } from './jacobi.js';
 
 const normL2 = (v) => Math.sqrt(v.reduce((sum, val) => sum + val * val, 0));
 
@@ -107,17 +107,17 @@ export function solveSOR(matrixA, vectorB, omega = 1.25, tolerance = 1e-5, maxIt
 
   for (let k = 1; k <= maxIterations; k++) {
     const nextX = [...x];
-    
+
     for (let i = 0; i < n; i++) {
       let sum = 0;
       for (let j = 0; j < n; j++) {
-        if (i !== j) {
-          sum += matrixA[i][j] * nextX[j];
-        }
+        if (i === j) continue;
+        const valueFromPrev = j < i ? nextX[j] : x[j];
+        sum += matrixA[i][j] * valueFromPrev;
       }
-      
-      const gsValue = (vectorB[i] - sum) / matrixA[i][i];
-      nextX[i] = (1 - omega) * x[i] + omega * gsValue;
+
+      const gaussSeidelValue = (vectorB[i] - sum) / matrixA[i][i];
+      nextX[i] = (1 - omega) * x[i] + omega * gaussSeidelValue;
     }
 
     // Errors

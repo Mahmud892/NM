@@ -5,12 +5,10 @@ import { BarChart, Check, RefreshCw, Cpu, Award, Zap, ShieldAlert, Printer, Arro
 // Solvers
 import { solveGaussian } from '../algorithms/gaussian';
 import { solveGaussJordan } from '../algorithms/gaussJordan';
-import { solveLU } from '../algorithms/lu';
-import { solveCholesky } from '../algorithms/cholesky';
+import { solveCramer } from '../algorithms/cramer';
 import { solveInverse } from '../algorithms/inverse';
 import { solveJacobi } from '../algorithms/jacobi';
 import { solveGaussSeidel } from '../algorithms/gaussSeidel';
-import { solveSOR } from '../algorithms/sor';
 
 // Utilities
 import { validateMatrixInput } from '../utils/matrixUtils';
@@ -99,21 +97,12 @@ export default function Comparison() {
     // 1. Direct Solvers
     runSolver('Gaussian Elimination', 'Direct', () => solveGaussian(parsedA, parsedB));
     runSolver('Gauss-Jordan Elimination', 'Direct', () => solveGaussJordan(parsedA, parsedB));
-    runSolver('LU Decomposition', 'Direct', () => solveLU(parsedA, parsedB));
-    
-    // Cholesky requires PD check first
-    runSolver('Cholesky Decomposition', 'Direct', () => {
-      const out = solveCholesky(parsedA, parsedB);
-      if (out.isValid === false) throw new Error('Matrix is not symmetric positive-definite.');
-      return out;
-    });
-    
+    runSolver('Cramer\'s Rule', 'Direct', () => solveCramer(parsedA, parsedB));
     runSolver('Matrix Inverse Method', 'Direct', () => solveInverse(parsedA, parsedB));
 
-    // 2. Iterative Solvers (Defaults: tolerance = 1e-5, maxIter = 100, omega = 1.25)
+    // 2. Iterative Solvers (Defaults: tolerance = 1e-5, maxIter = 100)
     runSolver('Jacobi Method', 'Iterative', () => solveJacobi(parsedA, parsedB, 1e-5, 100));
     runSolver('Gauss-Seidel Method', 'Iterative', () => solveGaussSeidel(parsedA, parsedB, 1e-5, 100));
-    runSolver('SOR Method (ω=1.25)', 'Iterative', () => solveSOR(parsedA, parsedB, 1.25, 1e-5, 100));
 
     setResults(compiledResults);
 

@@ -5,8 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 // Solvers
 import { solveGaussian } from '../algorithms/gaussian';
 import { solveGaussJordan } from '../algorithms/gaussJordan';
-import { solveLU } from '../algorithms/lu';
-import { solveCholesky } from '../algorithms/cholesky';
+import { solveCramer } from '../algorithms/cramer';
 import { solveInverse } from '../algorithms/inverse';
 
 // Utilities
@@ -71,14 +70,8 @@ export default function DirectWorkspace() {
         result = solveGaussian(parsedA, parsedB);
       } else if (selectedMethod === 'gaussjordan') {
         result = solveGaussJordan(parsedA, parsedB);
-      } else if (selectedMethod === 'lu') {
-        result = solveLU(parsedA, parsedB);
-      } else if (selectedMethod === 'cholesky') {
-        result = solveCholesky(parsedA, parsedB);
-        if (result.isValid === false) {
-          setSolveError(result.errorReason);
-          return;
-        }
+      } else if (selectedMethod === 'cramer') {
+        result = solveCramer(parsedA, parsedB);
       } else if (selectedMethod === 'inverse') {
         result = solveInverse(parsedA, parsedB);
       }
@@ -120,23 +113,8 @@ export default function DirectWorkspace() {
       return solverResult.steps.map(s => ({ ...s, phase: 'elimination' }));
     }
 
-    if (selectedMethod === 'lu' || selectedMethod === 'cholesky') {
-      const decompSteps = solverResult.decompositionSteps.map(s => ({ ...s, phase: 'decomposition' }));
-      const forwardSteps = solverResult.forwardSteps.map(s => ({
-        phase: 'forward_subst',
-        description: s.description,
-        formula: s.formula,
-        variable: s.variable,
-        value: s.value
-      }));
-      const backwardSteps = solverResult.backwardSteps.map(s => ({
-        phase: 'backward_subst',
-        description: s.description,
-        formula: s.formula,
-        variable: s.variable,
-        value: s.value
-      }));
-      return [...decompSteps, ...forwardSteps, ...backwardSteps];
+    if (selectedMethod === 'cramer') {
+      return solverResult.steps.map(s => ({ ...s, phase: 'determinants' }));
     }
 
     return [];
@@ -225,8 +203,7 @@ export default function DirectWorkspace() {
             >
               <option value="gaussian">Gaussian Elimination</option>
               <option value="gaussjordan">Gauss-Jordan Elimination</option>
-              <option value="lu">LU Decomposition</option>
-              <option value="cholesky">Cholesky Decomposition</option>
+              <option value="cramer">Cramer's Rule</option>
               <option value="inverse">Matrix Inverse Method</option>
             </select>
           </div>
@@ -258,8 +235,7 @@ export default function DirectWorkspace() {
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
               {selectedMethod === 'gaussian' ? 'Gaussian Elimination' :
                selectedMethod === 'gaussjordan' ? 'Gauss-Jordan Elimination' :
-               selectedMethod === 'lu' ? 'LU Decomposition' :
-               selectedMethod === 'cholesky' ? 'Cholesky Decomposition' : 'Matrix Inverse Method'}
+               selectedMethod === 'cramer' ? 'Cramer\'s Rule' : 'Matrix Inverse Method'}
             </span>
           </div>
 
@@ -338,50 +314,22 @@ export default function DirectWorkspace() {
                         </div>
                       )}
 
-                      {/* 2. Decomposition Phase (LU or Cholesky Side-by-side matrices) */}
-                      {currentStep.phase === 'decomposition' && (
-                        <div className="flex flex-wrap items-center justify-center gap-8">
-                          
-                          {/* L Matrix */}
+                      {/* 2. Determinant Phase (Cramer's Rule) */}
+                      {currentStep.phase === 'determinants' && (
+                        <div className="flex flex-col items-center justify-center gap-3">
                           <div className="flex flex-col items-center">
-                            <span className="text-xs font-bold text-slate-400 mb-2">Matrix L</span>
+                            <span className="text-xs font-bold text-slate-400 mb-2">Replaced Matrix</span>
                             <div className="grid gap-2 border-l border-r border-slate-400 px-3 py-2"
-                                 style={{ gridTemplateColumns: `repeat(${currentStep.L.length}, minmax(60px, 1fr))` }}>
-                              {currentStep.L.map((row, rIdx) =>
-                                row.map((val, cIdx) => {
-                                  const isActive = currentStep.activeL && currentStep.activeL.row === rIdx && currentStep.activeL.col === cIdx;
-                                  return (
-                                    <React.Fragment key={`l-${rIdx}-${cIdx}`}>
-                                      {renderCell(val, false, false, isActive)}
-                                    </React.Fragment>
-                                  );
-                                })
+                                 style={{ gridTemplateColumns: `repeat(${currentStep.matrix[0].length}, minmax(60px, 1fr))` }}>
+                              {currentStep.matrix.map((row, rIdx) =>
+                                row.map((val, cIdx) => (
+                                  <React.Fragment key={`det-${rIdx}-${cIdx}`}>
+                                    {renderCell(val, false, false, false)}
+                                  </React.Fragment>
+                                ))
                               )}
                             </div>
                           </div>
-
-                          <div className="text-slate-400 text-lg font-bold">×</div>
-
-                          {/* U or L^T Matrix */}
-                          <div className="flex flex-col items-center">
-                            <span className="text-xs font-bold text-slate-400 mb-2">
-                              {selectedMethod === 'lu' ? 'Matrix U' : 'Matrix Lᵀ'}
-                            </span>
-                            <div className="grid gap-2 border-l border-r border-slate-400 px-3 py-2"
-                                 style={{ gridTemplateColumns: `repeat(${currentStep.U ? currentStep.U.length : currentStep.LT.length}, minmax(60px, 1fr))` }}>
-                              {(currentStep.U || currentStep.LT).map((row, rIdx) =>
-                                row.map((val, cIdx) => {
-                                  const isActive = currentStep.activeU && currentStep.activeU.row === rIdx && currentStep.activeU.col === cIdx;
-                                  return (
-                                    <React.Fragment key={`u-${rIdx}-${cIdx}`}>
-                                      {renderCell(val, false, false, isActive)}
-                                    </React.Fragment>
-                                  );
-                                })
-                              )}
-                            </div>
-                          </div>
-
                         </div>
                       )}
 
@@ -442,8 +390,7 @@ export default function DirectWorkspace() {
                   methodName={
                     selectedMethod === 'gaussian' ? 'Gaussian Elimination' :
                     selectedMethod === 'gaussjordan' ? 'Gauss-Jordan Elimination' :
-                    selectedMethod === 'lu' ? 'LU Decomposition' :
-                    selectedMethod === 'cholesky' ? 'Cholesky Decomposition' : 'Matrix Inverse Method'
+                    selectedMethod === 'cramer' ? 'Cramer\'s Rule' : 'Matrix Inverse Method'
                   }
                   solution={solverResult.solution}
                   executionTime={solveTimeMs}

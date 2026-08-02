@@ -1,5 +1,5 @@
-import { solveGaussian } from './gaussian';
-import { estimateSpectralRadius } from './jacobi';
+import { solveGaussian } from './gaussian.js';
+import { estimateSpectralRadius } from './jacobi.js';
 
 const normL2 = (v) => Math.sqrt(v.reduce((sum, val) => sum + val * val, 0));
 

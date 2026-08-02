@@ -29,31 +29,18 @@ const METHOD_DETAILS = {
     disadvantages: ['Requires roughly 50% more arithmetic operations (multiplications/divisions) than Gaussian elimination.', 'Can be less stable without pivoting.'],
     applications: ['Finding the inverse of a matrix.', 'Solving small systems of linear equations in circuit analysis.', 'Academic teaching of row-reduced echelon forms.']
   },
-  lu: {
-    name: 'LU Decomposition (Doolittle Method)',
-    definition: 'LU Decomposition factorizes the coefficient matrix A into a product of a unit lower triangular matrix L and an upper triangular matrix U (A = LU). Once decomposed, the system is solved easily by solving two triangular systems.',
-    formula: 'A = L \\cdot U \\implies L(Ux) = B \\implies Ly = B \\text{ and } Ux = y',
+  cramer: {
+    name: 'Cramer\'s Rule',
+    definition: 'Cramer\'s Rule solves a square linear system by replacing one column of the coefficient matrix with the constant vector and computing the resulting determinant ratio.',
+    formula: 'x_i = \\frac{\\det(A_i)}{\\det(A)}',
     principle: [
-      'Factorization: Decompose A into L (with diagonal 1s) and U using Doolittle formulas.',
-      'Forward Substitution: Solve the lower triangular system Ly = B to find intermediate vector y.',
-      'Backward Substitution: Solve the upper triangular system Ux = y to find the final solution vector x.'
+      'Determinant Evaluation: Compute det(A) for the original coefficient matrix.',
+      'Column Replacement: For each variable x_i, form A_i by replacing column i with vector B.',
+      'Ratio Solve: Each variable is the ratio det(A_i) / det(A).'
     ],
-    advantages: ['Highly efficient for solving multiple systems AX = B with the same A but different B vectors.', 'Determinant calculation is simple: product of diagonal elements of U.'],
-    disadvantages: ['Standard Doolittle LU can fail with zero diagonal pivots (requires row pivoting - LUP decomposition).', 'Requires O(n³) operations for decomposition.'],
-    applications: ['Structural engineering loads calculations.', 'Solving state-space equations in control engineering.', 'Repeated time-stepping solutions in fluid dynamics.']
-  },
-  cholesky: {
-    name: 'Cholesky Decomposition',
-    definition: 'A specialized direct method for symmetric positive-definite matrices. It factors the matrix A into the product of a lower triangular matrix L and its transpose (A = L Lᵀ).',
-    formula: 'A = L \\cdot L^T \\implies L_i = \\sqrt{A_{ii} - \\sum_{k=1}^{i-1} L_{ik}^2}',
-    principle: [
-      'Matrix Validation: Ensure A is symmetric (A = Aᵀ) and positive-definite (eigenvalues > 0).',
-      'Decomposition: Computes L elements step-by-step using square-root formulas.',
-      'Solve phase: Solve Ly = B, then Lᵀx = y.'
-    ],
-    advantages: ['Requires half the computation operations and memory storage compared to standard LU decomposition.', 'Extremely stable numerically; pivoting is not required.'],
-    disadvantages: ['Strictly limited to symmetric, positive-definite matrices.', 'Requires taking square roots, which can be expensive.'],
-    applications: ['Monte Carlo simulations in finance.', 'Linear least-squares optimization problems.', 'Kalman filtering and robotics localization.']
+    advantages: ['Elegant closed-form expression for each variable.', 'Useful for small systems and educational demonstrations.'],
+    disadvantages: ['Computationally expensive for larger systems because each variable requires a new determinant computation.', 'Numerically less practical than elimination methods for large matrices.'],
+    applications: ['Small hand-calculated systems.', 'Introductory linear algebra exercises.', 'Quick verification of direct solver results.']
   },
   inverse: {
     name: 'Matrix Inverse Method',
@@ -94,19 +81,6 @@ const METHOD_DETAILS = {
     disadvantages: ['Inherently sequential: cannot be parallelized easily because each step depends on previous variables solved.', 'Still slower than direct solvers for small dense matrices.'],
     applications: ['Finite difference simulations in fluid mechanics.', 'Power flow analysis in electrical grid engineering.', 'Solving sparse systems in computer graphics.']
   },
-  sor: {
-    name: 'Successive Over Relaxation (SOR)',
-    definition: 'SOR is an extrapolation of the Gauss-Seidel method. It introduces a relaxation factor ω (omega) to accelerate the convergence. Extrapolating beyond Gauss-Seidel (ω > 1) can dramatically speed up convergence.',
-    formula: 'x_i^{(k+1)} = (1 - \\omega) x_i^{(k)} + \\frac{\\omega}{a_{ii}} \\left( b_i - \\sum_{j < i} a_{ij} x_j^{(k+1)} - \\sum_{j > i} a_{ij} x_j^{(k)} \\right)',
-    principle: [
-      'Applies a weighted average between the current approximation and the Gauss-Seidel prediction.',
-      'Optimal relaxation ω is in the range (1, 2) (Over-relaxation) to speed up slow-converging eigenvalues.',
-      'Under-relaxation (ω < 1) can be used to stabilize diverging systems.'
-    ],
-    advantages: ['Accelerates convergence significantly compared to Gauss-Seidel.', 'Extremely efficient for large sparse matrices (like in PDEs) when optimal ω is found.'],
-    disadvantages: ['Finding the optimal relaxation factor ω is mathematically challenging and problem-dependent.', 'Sensitive to ω; incorrect choice can lead to divergence.'],
-    applications: ['Numerical weather prediction.', 'Subsurface hydrology and groundwater flow modeling.', 'Image processing reconstruction algorithms.']
-  }
 };
 
 export default function MethodInfoModal({ methodKey, isOpen, onClose }) {

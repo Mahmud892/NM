@@ -1,4 +1,4 @@
-import { solveGaussian } from './gaussian';
+import { solveGaussian } from './gaussian.js';
 
 // Helper to calculate L2 norm of a vector
 const normL2 = (v) => Math.sqrt(v.reduce((sum, val) => sum + val * val, 0));

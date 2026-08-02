@@ -140,35 +140,26 @@ export function analyzeMatrixProperties(matrixA) {
 // Method Recommendation Engine
 export function getRecommendedMethod(matrixA) {
   const props = analyzeMatrixProperties(matrixA);
-  
-  if (props.isSymmetric && props.isPositiveDefinite) {
-    return {
-      method: 'Cholesky Decomposition',
-      reason: 'The coefficient matrix A is symmetric and positive-definite. Cholesky Decomposition is the optimal direct method as it solves A = L Lᵀ, which is twice as fast and numerically much more stable than Gaussian elimination.',
-      badgeColor: 'green'
-    };
-  }
 
   if (props.isDiagonallyDominant) {
     return {
       method: 'Gauss-Seidel Method',
-      reason: 'The coefficient matrix A is strictly diagonally dominant. This guarantees that iterative methods (Jacobi and Gauss-Seidel) will converge. Gauss-Seidel is recommended because it converges faster than Jacobi by utilizing updated values within the same iteration. Using SOR with a relaxation factor ω ≈ 1.25 can further accelerate convergence.',
+      reason: 'The coefficient matrix A is strictly diagonally dominant. This guarantees that iterative methods (Jacobi and Gauss-Seidel) will converge. Gauss-Seidel is recommended because it converges faster than Jacobi by utilizing updated values within the same iteration.',
       badgeColor: 'green'
     };
   }
 
   if (props.gsSpectralRadius !== null && props.gsSpectralRadius < 1) {
     return {
-      method: 'Successive Over Relaxation (SOR)',
-      reason: `The matrix is not diagonally dominant, but the estimated spectral radius of the Gauss-Seidel iteration matrix is ρ(T_GS) = ${props.gsSpectralRadius.toFixed(4)} < 1. This guarantees convergence. SOR is recommended with an optimized relaxation factor ω to minimize the number of iterations.`,
+      method: 'Gauss-Seidel Method',
+      reason: `The matrix is not diagonally dominant, but the estimated spectral radius of the Gauss-Seidel iteration matrix is ρ(T_GS) = ${props.gsSpectralRadius.toFixed(4)} < 1. This guarantees convergence. Gauss-Seidel is recommended for this system.`,
       badgeColor: 'green'
     };
   }
 
-  // Fallback to direct method: LU Decomposition
   return {
-    method: 'LU Decomposition',
-    reason: 'The coefficient matrix A is a general, non-singular matrix without symmetry or diagonal dominance. LU Decomposition is the most suitable method. It factors the matrix into L and U once, enabling very fast solving for multiple different right-hand side constant vectors B.',
+    method: 'Cramer\'s Rule',
+    reason: 'The coefficient matrix A is non-singular, and Cramer\'s Rule offers a direct closed-form way to solve the system for small matrices.',
     badgeColor: 'blue'
   };
 }
