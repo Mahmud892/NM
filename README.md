@@ -1,16 +1,116 @@
-# React + Vite
+# 🧮 Linear Equation Solver
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern React-based web application for solving systems of linear equations using various numerical methods. The application provides an intuitive interface for matrix input, solution visualization, convergence analysis, and error comparison.
 
-Currently, two official plugins are available:
+## ✨ Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- 📌 Solve systems of linear equations
+- 🧮 Matrix input interface
+- 📊 Equation plotting and visualization
+- 📈 Error analysis chart
+- 🔄 Convergence monitoring
+- ✅ Input validation
+- 📖 Method information modal
+- 📱 Responsive and user-friendly UI
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🛠️ Technologies Used
 
-## Expanding the ESLint configuration
+- React.js
+- Vite
+- JavaScript (ES6+)
+- CSS3
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+---
+
+## 📂 Project Structure
+
+```text
+src/
+│
+├── algorithms/
+├── assets/
+├── components/
+│   ├── ConvergencePanel.jsx
+│   ├── EquationPlotter.jsx
+│   ├── ErrorChart.jsx
+│   ├── MatrixInput.jsx
+│   ├── MethodInfoModal.jsx
+│   ├── ResultCard.jsx
+│   ├── SolverControls.jsx
+│   └── ValidationPanel.jsx
+│
+├── pages/
+├── utils/
+│
+├── App.jsx
+├── main.jsx
+└── index.css
+```
+
+---
+
+## 🚀 Installation
+
+Clone the repository
+
+```bash
+git clone https://github.com/your-username/your-repository.git
+```
+
+Go to project directory
+
+```bash
+cd your-repository
+```
+
+Install dependencies
+
+```bash
+npm install
+```
+
+Start development server
+
+```bash
+npm run dev
+```
+
+Build for production
+
+```bash
+npm run build
+```
+
+---
+
+## 📚 Numerical Methods
+
+The application supports solving linear equations using numerical algorithms.
+
+Some supported methods may include:
+
+- Gaussian Elimination
+- Gauss-Jordan Elimination
+- LU Decomposition
+- Jacobi Iteration
+- Gauss-Seidel Iteration
+
+
+## 🎯 Future Improvements
+
+- Support larger matrices
+- Export solution as PDF
+- Save calculation history
+- Dark mode
+- Step-by-step solution visualization
+
+
+## 👨‍💻 Author
+
+**Mahmud**
+
+ International Islamic University Chittagong (IIUC)
+
+Interested in Programming, Numerical Methods, AI, and Software Development.
